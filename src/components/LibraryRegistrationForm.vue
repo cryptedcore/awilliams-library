@@ -6,7 +6,7 @@
 
         <form @submit.prevent="submitForm">
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <label for="username" class="form-label">Username</label>
               <input
                 type="text"
@@ -16,7 +16,7 @@
               />
             </div>
 
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <label for="password" class="form-label">Password</label>
               <input
                 type="password"
@@ -28,7 +28,7 @@
           </div>
 
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <div class="form-check">
                 <input
                   type="checkbox"
@@ -42,7 +42,7 @@
               </div>
             </div>
 
-            <div class="col-md-6">
+            <div class="col-sm-6">
               <label for="gender" class="form-label">Gender</label>
               <select
                 class="form-select"
