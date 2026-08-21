@@ -1,0 +1,21 @@
+[
+  {
+    "name": "George Orwell",
+    "birthYear": 1903,
+    "nationality": "British",
+    "famousWorks": ["1984", "Animal Farm"]
+  },
+  {
+    "name": "Jane Austen",
+    "birthYear": 1775,
+    "nationality": "British",
+    "famousWorks": ["Pride and Prejudice", "Sense and Sensibility"]
+  },
+  {
+    "name": "Haruki Murakami",
+    "birthYear": 1949,
+    "nationality": "Japanese",
+    "famousWorks": ["Norwegian Wood", "Kafka on the Shore"]
+  }
+]
+
