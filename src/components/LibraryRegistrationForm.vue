@@ -9,10 +9,10 @@
             <div class="col-sm-6">
               <label for="username" class="form-label">Username</label>
               <input
-                type="text"
-                class="form-control"
                 id="username"
                 v-model="formData.username"
+                type="text"
+                class="form-control"
                 @blur="() => validateName(true)"
                 @input="() => validateName(false)"
               />
@@ -24,10 +24,10 @@
             <div class="col-sm-6">
               <label for="password" class="form-label">Password</label>
               <input
-                type="password"
-                class="form-control"
                 id="password"
                 v-model="formData.password"
+                type="password"
+                class="form-control"
                 @blur="() => validatePassword(true)"
                 @input="() => validatePassword(false)"
               />
@@ -41,10 +41,10 @@
             <div class="col-sm-6">
               <div class="form-check mt-4">
                 <input
-                  type="checkbox"
-                  class="form-check-input"
                   id="isAustralian"
                   v-model="formData.isAustralian"
+                  type="checkbox"
+                  class="form-check-input"
                   @change="() => validateResident(true)"
                 />
                 <label class="form-check-label" for="isAustralian">
@@ -59,9 +59,9 @@
             <div class="col-sm-6">
               <label for="gender" class="form-label">Gender</label>
               <select
-                class="form-select"
                 id="gender"
                 v-model="formData.gender"
+                class="form-select"
                 @blur="() => validateGender(true)"
                 @change="() => validateGender(false)"
               >
@@ -77,12 +77,14 @@
           </div>
 
           <div class="mb-3">
-            <label for="reason" class="form-label">Reason for joining</label>
+            <label for="reason" class="form-label">
+              Reason for joining
+            </label>
             <textarea
-              class="form-control"
               id="reason"
-              rows="3"
               v-model="formData.reason"
+              class="form-control"
+              rows="3"
               @blur="() => validateReason(true)"
               @input="() => validateReason(false)"
             ></textarea>
@@ -107,43 +109,40 @@
       </div>
     </div>
 
-    <div v-if="submittedCards.length > 0" class="row mt-5">
-      <div
-        v-for="(card, index) in submittedCards"
-        :key="index"
-        class="col-md-4 mb-3"
-      >
-        <div class="card">
-          <div class="card-header bg-primary text-white">
-            User Information
-          </div>
+    <div v-if="submittedUsers.length > 0" class="mt-5">
+      <h2 class="text-center mb-3">Submitted User Information</h2>
 
-          <ul class="list-group list-group-flush">
-            <li class="list-group-item">
-              Username: {{ card.username }}
-            </li>
-            <li class="list-group-item">
-              Password: {{ card.password }}
-            </li>
-            <li class="list-group-item">
-              Australian Resident:
-              {{ card.isAustralian ? 'Yes' : 'No' }}
-            </li>
-            <li class="list-group-item">
-              Gender: {{ card.gender }}
-            </li>
-            <li class="list-group-item">
-              Reason: {{ card.reason }}
-            </li>
-          </ul>
-        </div>
-      </div>
+      <DataTable
+        :value="submittedUsers"
+        paginator
+        :rows="5"
+        showGridlines
+        stripedRows
+        responsiveLayout="scroll"
+        tableStyle="min-width: 60rem"
+      >
+        <Column field="username" header="Username" sortable />
+
+        <Column field="password" header="Password" />
+
+        <Column header="Australian Resident">
+          <template #body="slotProps">
+            {{ slotProps.data.isAustralian ? 'Yes' : 'No' }}
+          </template>
+        </Column>
+
+        <Column field="gender" header="Gender" sortable />
+
+        <Column field="reason" header="Reason for joining" />
+      </DataTable>
     </div>
   </div>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+import DataTable from 'primevue/datatable'
+import Column from 'primevue/column'
 
 const formData = ref({
   username: '',
@@ -161,7 +160,7 @@ const errors = ref({
   reason: null
 })
 
-const submittedCards = ref([])
+const submittedUsers = ref([])
 
 const validateName = (blur) => {
   if (formData.value.username.trim().length < 3) {
@@ -273,7 +272,7 @@ const submitForm = () => {
   )
 
   if (!hasErrors) {
-    submittedCards.value.push({ ...formData.value })
+    submittedUsers.value.push({ ...formData.value })
     clearForm()
   }
 }
