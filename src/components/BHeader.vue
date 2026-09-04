@@ -7,13 +7,15 @@
             to="/"
             class="nav-link"
             active-class="active"
-            aria-current="page"
           >
             Home (Week 5)
           </router-link>
         </li>
 
-        <li class="nav-item">
+        <li
+          v-if="isAuthenticated"
+          class="nav-item"
+        >
           <router-link
             to="/about"
             class="nav-link"
@@ -22,7 +24,48 @@
             About
           </router-link>
         </li>
+
+        <li
+          v-if="!isAuthenticated"
+          class="nav-item"
+        >
+          <router-link
+            to="/login"
+            class="nav-link"
+            active-class="active"
+          >
+            Login
+          </router-link>
+        </li>
+
+        <li
+          v-else
+          class="nav-item"
+        >
+          <button
+            type="button"
+            class="nav-link"
+            @click="handleLogout"
+          >
+            Logout
+          </button>
+        </li>
       </ul>
     </header>
   </div>
 </template>
+
+<script setup>
+import { useRouter } from 'vue-router'
+import {
+  isAuthenticated,
+  logout
+} from '../auth.js'
+
+const router = useRouter()
+
+const handleLogout = () => {
+  logout()
+  router.push('/login')
+}
+</script>
