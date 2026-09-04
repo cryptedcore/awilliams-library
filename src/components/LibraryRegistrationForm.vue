@@ -2,11 +2,14 @@
   <div class="container mt-5">
     <div class="row">
       <div class="col-md-8 offset-md-2">
-        <h1 class="text-center mb-4">User Information Form</h1>
+        <h1 class="text-center">🗄️ W5. Library Registration Form</h1>
+        <p class="text-center mb-4">
+          Let's build some more advanced features into our form.
+        </p>
 
         <form @submit.prevent="submitForm">
           <div class="row mb-3">
-            <div class="col-sm-6">
+            <div class="col-md-6 col-sm-6">
               <label for="username" class="form-label">Username</label>
               <input
                 id="username"
@@ -21,42 +24,7 @@
               </div>
             </div>
 
-            <div class="col-sm-6">
-              <label for="password" class="form-label">Password</label>
-              <input
-                id="password"
-                v-model="formData.password"
-                type="password"
-                class="form-control"
-                @blur="() => validatePassword(true)"
-                @input="() => validatePassword(false)"
-              />
-              <div v-if="errors.password" class="text-danger mt-1">
-                {{ errors.password }}
-              </div>
-            </div>
-          </div>
-
-          <div class="row mb-3">
-            <div class="col-sm-6">
-              <div class="form-check mt-4">
-                <input
-                  id="isAustralian"
-                  v-model="formData.isAustralian"
-                  type="checkbox"
-                  class="form-check-input"
-                  @change="() => validateResident(true)"
-                />
-                <label class="form-check-label" for="isAustralian">
-                  Australian Resident?
-                </label>
-              </div>
-              <div v-if="errors.resident" class="text-danger mt-1">
-                {{ errors.resident }}
-              </div>
-            </div>
-
-            <div class="col-sm-6">
+            <div class="col-md-6 col-sm-6">
               <label for="gender" class="form-label">Gender</label>
               <select
                 id="gender"
@@ -70,9 +38,66 @@
                 <option value="female">Female</option>
                 <option value="other">Other</option>
               </select>
+
               <div v-if="errors.gender" class="text-danger mt-1">
                 {{ errors.gender }}
               </div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6 col-sm-6">
+              <label for="password" class="form-label">Password</label>
+              <input
+                id="password"
+                v-model="formData.password"
+                type="password"
+                class="form-control"
+                @blur="() => validatePassword(true)"
+                @input="() => validatePassword(false)"
+              />
+              <div v-if="errors.password" class="text-danger mt-1">
+                {{ errors.password }}
+              </div>
+            </div>
+
+            <div class="col-md-6 col-sm-6">
+              <label for="confirm-password" class="form-label">
+                Confirm password
+              </label>
+              <input
+                id="confirm-password"
+                v-model="formData.confirmPassword"
+                type="password"
+                class="form-control"
+                @blur="() => validateConfirmPassword(true)"
+              />
+
+              <div
+                v-if="errors.confirmPassword"
+                class="text-danger mt-1"
+              >
+                {{ errors.confirmPassword }}
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check">
+              <input
+                id="isAustralian"
+                v-model="formData.isAustralian"
+                type="checkbox"
+                class="form-check-input"
+                @change="() => validateResident(true)"
+              />
+              <label class="form-check-label" for="isAustralian">
+                Australian Resident?
+              </label>
+            </div>
+
+            <div v-if="errors.resident" class="text-danger mt-1">
+              {{ errors.resident }}
             </div>
           </div>
 
@@ -88,15 +113,34 @@
               @blur="() => validateReason(true)"
               @input="() => validateReason(false)"
             ></textarea>
+
             <div v-if="errors.reason" class="text-danger mt-1">
               {{ errors.reason }}
             </div>
+
+            <div
+              v-if="reasonSuccessMessage"
+              class="text-success mt-1"
+            >
+              {{ reasonSuccessMessage }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="suburb" class="form-label">Suburb</label>
+            <input
+              id="suburb"
+              type="text"
+              class="form-control"
+              v-bind:value="formData.suburb"
+            />
           </div>
 
           <div class="text-center">
             <button type="submit" class="btn btn-primary me-2">
               Submit
             </button>
+
             <button
               type="button"
               class="btn btn-secondary"
@@ -110,7 +154,9 @@
     </div>
 
     <div v-if="submittedUsers.length > 0" class="mt-5">
-      <h2 class="text-center mb-3">Submitted User Information</h2>
+      <h2 class="text-center mb-3">
+        Submitted User Information
+      </h2>
 
       <DataTable
         :value="submittedUsers"
@@ -147,25 +193,30 @@ import Column from 'primevue/column'
 const formData = ref({
   username: '',
   password: '',
+  confirmPassword: '',
   isAustralian: false,
   gender: '',
-  reason: ''
+  reason: '',
+  suburb: 'Clayton'
 })
 
 const errors = ref({
   username: null,
   password: null,
+  confirmPassword: null,
   resident: null,
   gender: null,
   reason: null
 })
 
+const reasonSuccessMessage = ref('')
 const submittedUsers = ref([])
 
 const validateName = (blur) => {
   if (formData.value.username.trim().length < 3) {
     if (blur) {
-      errors.value.username = 'Name must be at least 3 characters'
+      errors.value.username =
+        'Name must be at least 3 characters'
     }
   } else {
     errors.value.username = null
@@ -210,6 +261,19 @@ const validatePassword = (blur) => {
   }
 }
 
+const validateConfirmPassword = (blur) => {
+  if (
+    formData.value.password !==
+    formData.value.confirmPassword
+  ) {
+    if (blur) {
+      errors.value.confirmPassword = 'Passwords do not match.'
+    }
+  } else {
+    errors.value.confirmPassword = null
+  }
+}
+
 const validateResident = (blur) => {
   if (!formData.value.isAustralian) {
     if (blur) {
@@ -232,7 +296,15 @@ const validateGender = (blur) => {
 }
 
 const validateReason = (blur) => {
-  if (formData.value.reason.trim().length < 10) {
+  const reason = formData.value.reason.trim()
+
+  if (reason.toLowerCase().includes('friend')) {
+    reasonSuccessMessage.value = 'Great to have a friend'
+  } else {
+    reasonSuccessMessage.value = ''
+  }
+
+  if (reason.length < 10) {
     if (blur) {
       errors.value.reason =
         'Reason must be at least 10 characters.'
@@ -246,23 +318,29 @@ const clearForm = () => {
   formData.value = {
     username: '',
     password: '',
+    confirmPassword: '',
     isAustralian: false,
     gender: '',
-    reason: ''
+    reason: '',
+    suburb: 'Clayton'
   }
 
   errors.value = {
     username: null,
     password: null,
+    confirmPassword: null,
     resident: null,
     gender: null,
     reason: null
   }
+
+  reasonSuccessMessage.value = ''
 }
 
 const submitForm = () => {
   validateName(true)
   validatePassword(true)
+  validateConfirmPassword(true)
   validateResident(true)
   validateGender(true)
   validateReason(true)
