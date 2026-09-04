@@ -1,6 +1,8 @@
 import { createApp } from 'vue'
 import App from './App.vue'
-import './assets/main.css'
+import router from './router/index.js'
+
+import './style.css'
 import 'bootstrap/dist/css/bootstrap.min.css'
 
 import PrimeVue from 'primevue/config'
@@ -13,5 +15,7 @@ app.use(PrimeVue, {
     preset: Aura
   }
 })
+
+app.use(router)
 
 app.mount('#app')
