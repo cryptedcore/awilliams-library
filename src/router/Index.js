@@ -5,10 +5,12 @@ import {
 
 import HomeView from '../views/HomeView.vue'
 import AboutView from '../views/AboutView.vue'
-import LoginView from '../views/LoginView.vue'
 import AccessDeniedView from '../views/AccessDeniedView.vue'
+import FirebaseRegisterView from '../views/FirebaseRegisterView.vue'
+import FirebaseSigninView from '../views/FirebaseSigninView.vue'
+import FirebaseLogoutView from '../views/FirebaseLogoutView.vue'
 
-import { isAuthenticated } from '../auth.js'
+import { auth } from '../firebase/init'
 
 const routes = [
   {
@@ -25,9 +27,37 @@ const routes = [
     }
   },
   {
+    path: '/FireRegister',
+    alias: '/firebase-register',
+    name: 'FirebaseRegister',
+    component: FirebaseRegisterView,
+    meta: {
+      requiresGuest: true
+    }
+  },
+  {
+    path: '/FireLogin',
+    alias: '/firebase-login',
+    name: 'FirebaseSignIn',
+    component: FirebaseSigninView,
+    meta: {
+      requiresGuest: true
+    }
+  },
+  {
+    path: '/FireLogout',
+    alias: '/firebase-logout',
+    name: 'FirebaseLogout',
+    component: FirebaseLogoutView,
+    meta: {
+      requiresAuth: true
+    }
+  },
+  {
     path: '/login',
-    name: 'Login',
-    component: LoginView
+    redirect: {
+      name: 'FirebaseSignIn'
+    }
   },
   {
     path: '/access-denied',
@@ -36,7 +66,7 @@ const routes = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/'
+    redirect: '/access-denied'
   }
 ]
 
@@ -45,13 +75,14 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach((to) => {
-  if (
-    to.meta.requiresAuth &&
-    !isAuthenticated.value
-  ) {
+router.beforeEach(async (to) => {
+  await auth.authStateReady()
+
+  const currentUser = auth.currentUser
+
+  if (to.meta.requiresAuth && !currentUser) {
     return {
-      name: 'Login',
+      name: 'FirebaseSignIn',
       query: {
         redirect: to.fullPath,
         denied: 'true'
@@ -59,12 +90,9 @@ router.beforeEach((to) => {
     }
   }
 
-  if (
-    to.name === 'Login' &&
-    isAuthenticated.value
-  ) {
+  if (to.meta.requiresGuest && currentUser) {
     return {
-      name: 'About'
+      name: 'Home'
     }
   }
 

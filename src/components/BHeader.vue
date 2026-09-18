@@ -1,71 +1,132 @@
 <template>
-  <div class="container">
-    <header class="d-flex justify-content-center py-3">
-      <ul class="nav nav-pills">
-        <li class="nav-item">
-          <router-link
-            to="/"
-            class="nav-link"
-            active-class="active"
-          >
-            Home (Week 5)
-          </router-link>
-        </li>
+  <header class="site-header">
+    <nav
+      class="site-navigation"
+      aria-label="Main navigation"
+    >
+      <RouterLink
+        to="/"
+        class="navigation-link"
+        exact-active-class="navigation-link-active"
+      >
+        Home
+      </RouterLink>
 
-        <li
-          v-if="isAuthenticated"
-          class="nav-item"
-        >
-          <router-link
-            to="/about"
-            class="nav-link"
-            active-class="active"
-          >
-            About
-          </router-link>
-        </li>
+      <RouterLink
+        to="/about"
+        class="navigation-link"
+        exact-active-class="navigation-link-active"
+      >
+        About
+      </RouterLink>
 
-        <li
-          v-if="!isAuthenticated"
-          class="nav-item"
+      <template v-if="!currentUser">
+        <RouterLink
+          to="/FireRegister"
+          class="navigation-link"
+          exact-active-class="navigation-link-active"
         >
-          <router-link
-            to="/login"
-            class="nav-link"
-            active-class="active"
-          >
-            Login
-          </router-link>
-        </li>
+          Register
+        </RouterLink>
 
-        <li
-          v-else
-          class="nav-item"
+        <RouterLink
+          to="/FireLogin"
+          class="navigation-link"
+          exact-active-class="navigation-link-active"
         >
-          <button
-            type="button"
-            class="nav-link"
-            @click="handleLogout"
-          >
-            Logout
-          </button>
-        </li>
-      </ul>
-    </header>
-  </div>
+          Firebase Login
+        </RouterLink>
+      </template>
+
+      <template v-else>
+        <span class="role-badge">
+          {{ currentRole }}
+        </span>
+
+        <RouterLink
+          to="/FireLogout"
+          class="navigation-link"
+          exact-active-class="navigation-link-active"
+        >
+          Logout
+        </RouterLink>
+      </template>
+    </nav>
+  </header>
 </template>
 
 <script setup>
-import { useRouter } from 'vue-router'
 import {
-  isAuthenticated,
-  logout
-} from '../auth.js'
+  computed,
+  onUnmounted,
+  ref
+} from 'vue'
+import { onAuthStateChanged } from 'firebase/auth'
+import { auth } from '../firebase/init'
 
-const router = useRouter()
+const currentUser = ref(auth.currentUser)
 
-const handleLogout = () => {
-  logout()
-  router.push('/login')
-}
+const currentRole = computed(() => {
+  return currentUser.value?.displayName || 'Member'
+})
+
+const stopAuthListener = onAuthStateChanged(
+  auth,
+  (user) => {
+    currentUser.value = user
+  }
+)
+
+onUnmounted(() => {
+  stopAuthListener()
+})
 </script>
+
+<style scoped>
+.site-header {
+  padding: 1.5rem 1rem 0.5rem;
+}
+
+.site-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.navigation-link {
+  padding: 0.65rem 1rem;
+  color: #0d6efd;
+  text-decoration: none;
+  border-radius: 0.5rem;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.navigation-link:hover {
+  color: #084298;
+  background-color: #e9f2ff;
+}
+
+.navigation-link-active {
+  color: white;
+  background-color: #0d6efd;
+}
+
+.navigation-link-active:hover {
+  color: white;
+  background-color: #0b5ed7;
+}
+
+.role-badge {
+  padding: 0.45rem 0.75rem;
+  color: #146c43;
+  background-color: #d1e7dd;
+  border: 1px solid #a3cfbb;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+</style>
