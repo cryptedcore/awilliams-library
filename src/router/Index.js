@@ -9,6 +9,7 @@ import AccessDeniedView from '../views/AccessDeniedView.vue'
 import FirebaseRegisterView from '../views/FirebaseRegisterView.vue'
 import FirebaseSigninView from '../views/FirebaseSigninView.vue'
 import FirebaseLogoutView from '../views/FirebaseLogoutView.vue'
+import AddBookView from '../views/AddBookView.vue'
 
 import { auth } from '../firebase/init'
 
@@ -54,10 +55,18 @@ const routes = [
     }
   },
   {
-    path: '/login',
-    redirect: {
-      name: 'FirebaseSignIn'
+    path: '/add-book',
+    alias: ['/AddBook', '/addbook'],
+    name: 'AddBook',
+    component: AddBookView,
+    meta: {
+      requiresAuth: true,
+      requiresRole: 'Librarian'
     }
+  },
+  {
+    path: '/login',
+    redirect: '/FireLogin'
   },
   {
     path: '/access-denied',
@@ -87,6 +96,15 @@ router.beforeEach(async (to) => {
         redirect: to.fullPath,
         denied: 'true'
       }
+    }
+  }
+
+  if (
+    to.meta.requiresRole &&
+    currentUser?.displayName !== to.meta.requiresRole
+  ) {
+    return {
+      name: 'AccessDenied'
     }
   }
 

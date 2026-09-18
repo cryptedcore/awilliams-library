@@ -1,13 +1,10 @@
 <template>
   <header class="site-header">
-    <nav
-      class="site-navigation"
-      aria-label="Main navigation"
-    >
+    <nav class="navigation">
       <RouterLink
         to="/"
         class="navigation-link"
-        exact-active-class="navigation-link-active"
+        exact-active-class="active-link"
       >
         Home
       </RouterLink>
@@ -15,30 +12,21 @@
       <RouterLink
         to="/about"
         class="navigation-link"
-        exact-active-class="navigation-link-active"
+        exact-active-class="active-link"
       >
         About
       </RouterLink>
 
-      <template v-if="!currentUser">
-        <RouterLink
-          to="/FireRegister"
-          class="navigation-link"
-          exact-active-class="navigation-link-active"
-        >
-          Register
-        </RouterLink>
+      <RouterLink
+        v-if="isLibrarian"
+        to="/add-book"
+        class="navigation-link"
+        exact-active-class="active-link"
+      >
+        Add Books
+      </RouterLink>
 
-        <RouterLink
-          to="/FireLogin"
-          class="navigation-link"
-          exact-active-class="navigation-link-active"
-        >
-          Firebase Login
-        </RouterLink>
-      </template>
-
-      <template v-else>
+      <template v-if="currentUser">
         <span class="role-badge">
           {{ currentRole }}
         </span>
@@ -46,9 +34,27 @@
         <RouterLink
           to="/FireLogout"
           class="navigation-link"
-          exact-active-class="navigation-link-active"
+          exact-active-class="active-link"
         >
           Logout
+        </RouterLink>
+      </template>
+
+      <template v-else>
+        <RouterLink
+          to="/FireRegister"
+          class="navigation-link"
+          exact-active-class="active-link"
+        >
+          Register
+        </RouterLink>
+
+        <RouterLink
+          to="/FireLogin"
+          class="navigation-link"
+          exact-active-class="active-link"
+        >
+          Firebase Login
         </RouterLink>
       </template>
     </nav>
@@ -66,15 +72,19 @@ import { auth } from '../firebase/init'
 
 const currentUser = ref(auth.currentUser)
 
-const currentRole = computed(() => {
-  return currentUser.value?.displayName || 'Member'
-})
-
 const stopAuthListener = onAuthStateChanged(
   auth,
   (user) => {
     currentUser.value = user
   }
+)
+
+const currentRole = computed(
+  () => currentUser.value?.displayName || 'Member'
+)
+
+const isLibrarian = computed(
+  () => currentRole.value === 'Librarian'
 )
 
 onUnmounted(() => {
@@ -84,10 +94,10 @@ onUnmounted(() => {
 
 <style scoped>
 .site-header {
-  padding: 1.5rem 1rem 0.5rem;
+  padding: 1.5rem 1rem;
 }
 
-.site-navigation {
+.navigation {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -96,37 +106,33 @@ onUnmounted(() => {
 }
 
 .navigation-link {
-  padding: 0.65rem 1rem;
   color: #0d6efd;
   text-decoration: none;
+  padding: 0.65rem 1rem;
   border-radius: 0.5rem;
-  transition:
-    color 0.2s ease,
-    background-color 0.2s ease;
+  font-size: 1.05rem;
 }
 
 .navigation-link:hover {
-  color: #084298;
-  background-color: #e9f2ff;
+  background-color: #eef5ff;
 }
 
-.navigation-link-active {
+.active-link {
   color: white;
   background-color: #0d6efd;
 }
 
-.navigation-link-active:hover {
+.active-link:hover {
   color: white;
   background-color: #0b5ed7;
 }
 
 .role-badge {
-  padding: 0.45rem 0.75rem;
   color: #146c43;
   background-color: #d1e7dd;
   border: 1px solid #a3cfbb;
   border-radius: 999px;
-  font-size: 0.9rem;
+  padding: 0.55rem 1rem;
   font-weight: 600;
 }
 </style>
